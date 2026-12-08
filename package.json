@@ -1,0 +1,29 @@
+{
+  "name": "bhav-bolo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bhav Bolo: a phone hotline where farmers ask mandi prices and the weather in Hindi, Marathi or English (Twilio ConversationRelay + Gemini)",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node24 --packages=external --sourcemap --outfile=dist/server.js",
+    "start": "node --enable-source-maps dist/server.js",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "call": "tsx scripts/simulate-call.ts"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

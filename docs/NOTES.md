@@ -1,3 +1,31 @@
-# Notes: 4-twilio-voice-ai
+# Notes: 4-twilio-voice-ai (Bhav Bolo)
 
-Decisions, requirements and lessons go here.
+## Rules that shape the build
+- Track 1 (Voice AI Agent). Judging, equal weights: technological implementation (real-time speech, interruptions, latency), design (natural call, turn-taking, error handling), impact, innovation (beyond a support bot), presentation (video shows a live call end to end).
+- Must give judges a number to call (or an outbound trigger) and keep it working through judging, Feb 4 to 16, 2027.
+- Public repo with an open source license visible in About; video under 3 minutes on YouTube; English materials.
+
+## Decisions
+- ConversationRelay over Media Streams: Twilio handles STT, TTS and barge-in detection; we handle text. Less latency work, and the judging names it first.
+- One runtime dependency (`ws`): Node has a WebSocket client but no server. Signature checks and the Twilio REST call are hand-written (no `twilio` SDK); the signature code is tested against Twilio's documented example.
+- Gemini via REST streaming (`streamGenerateContent?alt=sse`), keeping model parts verbatim so thought signatures survive. Thinking budget 0 by default; if a model rejects that setting, the client drops it once and retries.
+- Prices are refreshed in the background into SQLite, so calls never wait on data.gov.in; this also builds the history used for trends.
+- Trend uses one market's own reports (not a district average), because averages over different market sets mislead.
+- Market ranking: modal price minus transport (rupee per quintal per km, default 1) over district-headquarter distances x1.3, radius 250 km by road.
+- Fixed lines use plural self-reference (हम, आम्ही) so they fit any voice gender; the prompt asks the model to do the same.
+- Caller ids are HMACs of the number; the plain number is stored only for a booked callback.
+- Callback cap counts only calls Twilio accepted, so a failed attempt does not block its own retry.
+
+## Protocol facts (from Twilio docs, Dec 2026)
+- Twilio to us: setup (callSid, from, to, direction, customParameters), prompt (voicePrompt, lang, last), interrupt (utteranceUntilInterrupt, durationUntilInterruptMs), dtmf (digit), error, info.
+- Us to Twilio: text (token, last, lang, interruptible, preemptible), language (ttsLanguage, transcriptionLanguage), end (handoffData), also play, sendDigits, config, hints.
+- Per-language defaults: hi-IN ElevenLabs + Deepgram nova-3-general; mr-IN Google mr-IN-Standard-A + Google long; en-IN ElevenLabs + Deepgram. `multi` (auto language detection) needs Deepgram + ElevenLabs and does not cover Marathi, so we switch explicitly.
+- The handshake carries X-Twilio-Signature; Twilio suggests trying a trailing slash on the URL for WebSocket handshakes.
+- ConversationRelay needs the Predictive and Generative AI/ML Features Addendum accepted in the console.
+
+## Lessons
+- Session timers must be unref'd, or the test runner never exits.
+- The simulator must read stdin only after the socket opens.
+
+## Hosting risk
+- Render free sleeps after 15 minutes idle; a cold start takes longer than Twilio waits. Before judging: keep it awake (scheduled ping) or set the number's fallback URL to a TwiML Bin that asks the caller to call again in a minute. Decide with the entrant.
