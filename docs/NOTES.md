@@ -29,3 +29,4 @@
 
 ## Hosting risk
 - Render free sleeps after 15 minutes idle; a cold start takes longer than Twilio waits. Before judging: keep it awake (scheduled ping) or set the number's fallback URL to a TwiML Bin that asks the caller to call again in a minute. Decide with the entrant.
+- Prepared 2026-12-10: `.github/workflows/keep-awake.yml` pings /health every 10 minutes, but only once the repository variable KEEP_AWAKE_URL is set (off by default). One always-on free service uses about 744 of Render's 750 free hours a month. Also set the number's fallback URL to a TwiML Bin as a second layer.

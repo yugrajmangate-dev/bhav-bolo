@@ -1,0 +1,17 @@
+# Keeps the free Render service awake during judging (Feb 4 to 16, 2027), because a cold start takes longer
+# than Twilio waits for the webhook. Off until the repository variable KEEP_AWAKE_URL is set
+# (for example https://bhav-bolo.onrender.com/health); delete the variable to stop it.
+name: keep-awake
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    if: ${{ vars.KEEP_AWAKE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: curl --fail --silent --show-error --max-time 60 "$URL" > /dev/null
+        env:
+          URL: ${{ vars.KEEP_AWAKE_URL }}
