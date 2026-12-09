@@ -17,6 +17,8 @@
 - Voices and speech models per language (doc defaults used); how `end` interacts with speech still playing (hang-up waits about 75 ms per character).
 - Twilio's signature on the WebSocket handshake (code tries with and without a trailing slash, per Twilio's note).
 
+- 2026-12-10: docs/VIDEO_SCRIPT.md (live call end to end, about 2:50, English captions) and docs/SUBMISSION.md (Devpost text) written; claims about Gemini's answers to be checked on the first real calls.
+
 ## Next
 1. Entrant: Twilio account (twilio.com/try-twilio, no card; phone OTP), then the credit request form https://forms.gle/ovVrkQKSnznaJCSC8 (checked 2026-12-09) before Dec 22. It asks: name as on Devpost and ID, date of birth, Devpost email and profile URL, country, new or current customer, trial or not, Account SID, track, 2-3 sentences on the build, Twilio terms, consent to an ID and face check (Didit), account currency. Code comes by email from credits@devpost.com within 3 business days (none sent Dec 23 to Jan 3). Redeem: Console > Billing > Add more funds > Redeem promo code; this upgrades the account and unlocks ConversationRelay. Code expires Jan 25, 2027, 5 PM PT; charges beyond $25 are the entrant's.
 2. Entrant: data.gov.in API key (free sign-up) and the Gemini key (same as GSTSathi is fine).
