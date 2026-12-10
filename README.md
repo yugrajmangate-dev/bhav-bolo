@@ -32,6 +32,10 @@ Daily prices from every APMC market are published (Agmarknet, on data.gov.in), b
 
 ## How it works
 
+![Bhav Bolo architecture: phone, Twilio ConversationRelay, the Bhav Bolo server (webhooks, call session, tools, SQLite, callback scheduler, price refresh), Gemini, Open-Meteo and data.gov.in](docs/media/architecture.png)
+
+<details><summary>The same flow as a Mermaid diagram</summary>
+
 ```mermaid
 flowchart LR
   F[Farmer's phone] -->|PSTN call| T[Twilio number]
@@ -45,6 +49,8 @@ flowchart LR
   R[Price refresh every 2 h] -->|data.gov.in Agmarknet| P
   C[Callback scheduler] -->|Twilio REST: create call| T
 ```
+
+</details>
 
 - **Twilio does the audio**: speech-to-text, text-to-speech, barge-in detection and keypad tones. ConversationRelay sends us text events (`setup`, `prompt`, `interrupt`, `dtmf`) and we reply with `text` tokens, `language` switches and `end`.
 - **One `CallSession` per call** (`src/relay/session.ts`) runs turns one at a time: it streams Gemini's words out as they arrive, runs function calls (prices, weather, language, memory, callbacks, hang-up), and keeps the conversation in Gemini's format, including thought signatures.
