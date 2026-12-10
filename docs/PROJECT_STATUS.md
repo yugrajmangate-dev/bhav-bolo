@@ -26,3 +26,4 @@
 4. Demo video under 3 minutes (live call end to end), YouTube; public GitHub repo with the license in About.
 
 - 2026-12-10: Devpost draft "Bhav Bolo" filled (overview, story, 9 tags, repo link; additional info: country, Track 1, new, repo URL, submitter type, testing steps, Twilio products used). Not submitted. Still open: phone number and live demo URL (after Twilio account + Render), YouTube video, optional architecture diagram, eligibility ticks, Twilio affiliation answer, skills survey, final submit.
+- 2026-12-10: architecture diagram (docs/media/architecture.png, also in the README) uploaded to the Devpost "Architectural Diagram" field; 3:2 cover (an illustration of a call, captioned as such) and the diagram added to the thumbnail and gallery. Saved, not submitted.
