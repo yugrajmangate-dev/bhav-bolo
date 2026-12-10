@@ -24,3 +24,5 @@
 2. Entrant: data.gov.in API key (free sign-up) and the Gemini key (same as GSTSathi is fine).
 3. Me: first real Gemini run in the simulator; tune the prompt; then deploy and a real phone call.
 4. Demo video under 3 minutes (live call end to end), YouTube; public GitHub repo with the license in About.
+
+- 2026-12-10: Devpost draft "Bhav Bolo" filled (overview, story, 9 tags, repo link; additional info: country, Track 1, new, repo URL, submitter type, testing steps, Twilio products used). Not submitted. Still open: phone number and live demo URL (after Twilio account + Render), YouTube video, optional architecture diagram, eligibility ticks, Twilio affiliation answer, skills survey, final submit.
