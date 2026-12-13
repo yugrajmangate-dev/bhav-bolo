@@ -41,7 +41,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     },
     gemini: {
       apiKey: text(env.GEMINI_API_KEY),
-      model: text(env.GEMINI_MODEL) ?? 'gemini-flash-latest',
+      model: text(env.GEMINI_MODEL) ?? 'gemini-flash-lite-latest',
       // 0 turns thinking off for the fastest first word; "none" sends no thinking setting at all.
       thinkingBudget: budget === 'none' ? null : num(budget ?? undefined, 0, 0, 24576),
     },

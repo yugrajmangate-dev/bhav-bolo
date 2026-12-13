@@ -43,11 +43,13 @@ test('streams text as it arrives and keeps function calls with their thought sig
   ]);
 });
 
-test('retries a rate limit, then drops a rejected thinking setting', async () => {
+for (const rejection of ['Thinking budget is not supported for this model', 'Request contains an invalid argument.'])
+test(`retries a rate limit, then steps down rejected thinking settings (${rejection})`, async () => {
   const bodies: Record<string, unknown>[] = [];
   const responses = [
     new Response('{"error":{"code":429}}', { status: 429 }),
-    new Response('{"error":{"message":"Thinking budget is not supported for this model"}}', { status: 400 }),
+    new Response(JSON.stringify({ error: { message: rejection } }), { status: 400 }),
+    new Response(JSON.stringify({ error: { message: 'Thinking level MINIMAL is not supported for this model.' } }), { status: 400 }),
     sse([event([{ text: 'ok' }])]),
   ];
   const llm = new GeminiLlm({
@@ -65,7 +67,8 @@ test('retries a rate limit, then drops a rejected thinking setting', async () =>
   const cfg = (b: Record<string, unknown>) => (b.generationConfig as Record<string, unknown>).thinkingConfig;
   assert.deepEqual(cfg(bodies[0]!), { thinkingBudget: 0 });
   assert.deepEqual(cfg(bodies[1]!), { thinkingBudget: 0 });
-  assert.equal(cfg(bodies[2]!), undefined);
+  assert.deepEqual(cfg(bodies[2]!), { thinkingLevel: 'minimal' });
+  assert.equal(cfg(bodies[3]!), undefined);
 });
 
 test('reports other errors without retrying', async () => {

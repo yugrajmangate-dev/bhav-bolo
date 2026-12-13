@@ -15,13 +15,14 @@ export interface GeminiOptions {
 
 export class GeminiLlm implements Llm {
   readonly name: string;
-  private thinkingBudget: number | null;
+  /** Thinking settings to try, in order; a model that rejects one moves on to the next. null = send none. */
+  private thinking: (Record<string, unknown> | null)[];
   private readonly fetchFn: typeof fetch;
   private readonly sleep: (ms: number) => Promise<void>;
 
   constructor(private readonly o: GeminiOptions) {
     this.name = `gemini:${o.model}`;
-    this.thinkingBudget = o.thinkingBudget;
+    this.thinking = o.thinkingBudget === null ? [null] : [{ thinkingBudget: o.thinkingBudget }, ...(o.thinkingBudget === 0 ? [{ thinkingLevel: 'minimal' }] : []), null];
     this.fetchFn = o.fetchFn ?? fetch;
     this.sleep = o.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   }
@@ -33,7 +34,7 @@ export class GeminiLlm implements Llm {
       ...(req.tools.length ? { tools: [{ functionDeclarations: req.tools }] } : {}),
       generationConfig: {
         maxOutputTokens: 1024,
-        ...(this.thinkingBudget !== null ? { thinkingConfig: { thinkingBudget: this.thinkingBudget } } : {}),
+        ...(this.thinking[0] ? { thinkingConfig: this.thinking[0] } : {}),
       },
     };
   }
@@ -60,9 +61,10 @@ export class GeminiLlm implements Llm {
       }
       if (res.ok && res.body) return res;
       const detail = await res.text().catch(() => '');
-      // Some models reject the thinking setting; drop it once and ask again.
-      if (res.status === 400 && this.thinkingBudget !== null && /thinking/i.test(detail)) {
-        this.thinkingBudget = null;
+      // Some models reject the thinking setting, some with only "invalid argument"; ask again with the next one.
+      if (res.status === 400 && this.thinking[0] && /thinking|invalid argument/i.test(detail)) {
+        this.thinking.shift();
+        attempt--;
         continue;
       }
       if ((res.status === 429 || res.status >= 500) && attempt < 2) {
