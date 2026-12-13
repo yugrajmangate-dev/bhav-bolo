@@ -9,6 +9,9 @@ import type { PriceRow, Store } from '../store.js';
 const RESOURCE = 'https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070';
 const DAY = 86_400_000;
 
+/** Some markets report leafy vegetables per bunch (₹5 to ₹10), not per quintal. No covered crop sells below ₹1 a kg. */
+const MIN_PER_QUINTAL = 100;
+
 export type FetchFn = typeof fetch;
 
 /** Turns one data.gov.in record into a stored row; undefined for crops or districts we don't cover. */
@@ -23,11 +26,11 @@ export function normaliseRecord(raw: Record<string, unknown>): PriceRow | undefi
   const min = Number(r.minprice);
   const max = Number(r.maxprice);
   const modal = Number(r.modalprice);
-  if (!commodity || !district || !m || !r.market || !(modal > 0)) return undefined;
+  if (!commodity || !district || !m || !r.market || !(modal >= MIN_PER_QUINTAL)) return undefined;
   return {
     date: `${m[3]}-${m[2]!.padStart(2, '0')}-${m[1]!.padStart(2, '0')}`,
     district: district.key,
-    market: r.market.replace(/\s+APMC$/i, '').trim(),
+    market: r.market.replace(/^APMC\s+|\s+APMC$/gi, '').trim(),
     commodity: commodity.key,
     variety: r.variety || 'Other',
     min: min > 0 ? min : modal,
@@ -89,7 +92,7 @@ export interface MarketPrice {
 export interface RankedMarket extends MarketPrice {
   roadKm: number;
   transportPerQuintal: number;
-  netPerQuintal: number;
+  priceAfterTransport: number;
 }
 
 export interface PriceAnswer {
@@ -182,9 +185,9 @@ export function answerPrices(rows: PriceRow[], q: PriceQuery, opts: PriceOptions
       const km = roadKm(home, d);
       if (km > radius) continue;
       const transport = Math.round(km * opts.transportRsPerQuintalKm);
-      ranked.push({ ...p, roadKm: km, transportPerQuintal: transport, netPerQuintal: p.modal - transport });
+      ranked.push({ ...p, roadKm: km, transportPerQuintal: transport, priceAfterTransport: p.modal - transport });
     }
-    answer.bestNearby = ranked.sort((a, b) => b.netPerQuintal - a.netPerQuintal).slice(0, 3);
+    answer.bestNearby = ranked.sort((a, b) => b.priceAfterTransport - a.priceAfterTransport).slice(0, 3);
     answer.note =
       `Transport is estimated at ${opts.transportRsPerQuintalKm} rupee per quintal per km between district headquarters; ` +
       'market fees and commission are not included.';

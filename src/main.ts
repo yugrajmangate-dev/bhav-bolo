@@ -58,6 +58,8 @@ async function refreshPrices(): Promise<void> {
     log('prices-refreshed', { ...(await refreshFromDataGov(config.dataGovKey, store)) });
   } catch (e) {
     log('prices-refresh-failed', { error: String(e) });
+    // data.gov.in is sometimes slow or down: try again soon instead of waiting two hours.
+    setTimeout(() => void refreshPrices(), 5 * 60_000).unref();
   }
 }
 

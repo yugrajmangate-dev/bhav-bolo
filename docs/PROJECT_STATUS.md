@@ -13,7 +13,6 @@
 
 ## Not verified yet (needs keys or a real call)
 - Real Gemini behaviour (prompt, tool choice, Hindi and Marathi wording, function-call schema with enums).
-- data.gov.in field names and filter spelling on the live API (code accepts both known spellings).
 - Voices and speech models per language (doc defaults used); how `end` interacts with speech still playing (hang-up waits about 75 ms per character).
 - Twilio's signature on the WebSocket handshake (code tries with and without a trailing slash, per Twilio's note).
 
@@ -28,3 +27,4 @@
 - 2026-12-10: Devpost draft "Bhav Bolo" filled (overview, story, 9 tags, repo link; additional info: country, Track 1, new, repo URL, submitter type, testing steps, Twilio products used). Not submitted. Still open: phone number and live demo URL (after Twilio account + Render), YouTube video, optional architecture diagram, eligibility ticks, Twilio affiliation answer, skills survey, final submit.
 - 2026-12-10: architecture diagram (docs/media/architecture.png, also in the README) uploaded to the Devpost "Architectural Diagram" field; 3:2 cover (an illustration of a call, captioned as such) and the diagram added to the thumbnail and gallery. Saved, not submitted.
 - 2026-12-14: first real Gemini conversations (simulated Hindi calls, sample prices): price, best market and weather questions answered with the right tools. First word 1.2 to 6.7 s (free tier varies). Default model is now gemini-flash-lite-latest. Next: say a short filler when no word has arrived after about 1.5 s, spell numbers as words consistently, test Marathi and English, live prices once DATA_GOV_IN_API_KEY is set.
+- 2026-12-14: first run on live prices (data.gov.in key in .env). 341 Maharashtra records for Dec 13; covered rows kept went from 149 to 179 after adding the spellings the live data uses (Chattrapati Sambhajinagar, Amarawati, Lime, Red gram/Arhar/Tur(whole), Paddy(Common)). Per-bunch leafy prices (below 100 rupees) are dropped. A failed refresh retries after 5 minutes. Simulated Hindi, Marathi and English calls on real Gemini gave figures that match the stored data; weather worked in Marathi. First word 1.1 to 10 s: Gemini's free tier itself varied from 0.5 to 8 s on a one-line request. 36 tests pass. Next: a short filler phrase when no word arrives in about 1.5 s; deploy; a real call once the Twilio credit is redeemed (ConversationRelay is not available on trial accounts).

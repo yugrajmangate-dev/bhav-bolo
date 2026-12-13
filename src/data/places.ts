@@ -12,8 +12,8 @@ export interface District {
 export const DISTRICTS: readonly District[] = [
   { key: 'ahilyanagar', names: ['Ahmednagar', 'Ahilyanagar'], lat: 19.09, lon: 74.74 },
   { key: 'akola', names: ['Akola'], lat: 20.7, lon: 77.0 },
-  { key: 'amravati', names: ['Amravati'], lat: 20.93, lon: 77.75 },
-  { key: 'chhatrapati_sambhajinagar', names: ['Aurangabad', 'Chhatrapati Sambhajinagar'], lat: 19.88, lon: 75.34 },
+  { key: 'amravati', names: ['Amravati', 'Amarawati'], lat: 20.93, lon: 77.75 },
+  { key: 'chhatrapati_sambhajinagar', names: ['Aurangabad', 'Chhatrapati Sambhajinagar', 'Chattrapati Sambhajinagar'], lat: 19.88, lon: 75.34 },
   { key: 'beed', names: ['Beed', 'Bid'], lat: 18.99, lon: 75.76 },
   { key: 'bhandara', names: ['Bhandara'], lat: 21.17, lon: 79.65 },
   { key: 'buldhana', names: ['Buldhana', 'Buldana'], lat: 20.53, lon: 76.18 },

@@ -66,6 +66,19 @@ test('normalises both field spellings used by data.gov.in and skips crops we do 
   assert.equal(normaliseRecord({ district: 'Nashik', market: 'X', commodity: 'Onion', arrival_date: '08/12/2026', modal_price: '0' }), undefined);
 });
 
+test('reads the spellings the live data uses and drops per-bunch prices', () => {
+  const live = { state: 'Maharashtra', variety: 'Other', grade: 'Local', arrival_date: '13/12/2026' };
+  const a = normaliseRecord({ ...live, district: 'Chattrapati Sambhajinagar', market: 'APMC Chattrapati Sambhajinagar ', commodity: 'Lime', min_price: 2000, max_price: 3200, modal_price: 2600 });
+  assert.equal(a?.district, 'chhatrapati_sambhajinagar');
+  assert.equal(a?.market, 'Chattrapati Sambhajinagar');
+  assert.equal(a?.commodity, 'lemon');
+  const crop = (commodity: string) => normaliseRecord({ ...live, district: 'Amarawati', market: 'Varud(Rajura Bazar)', commodity, min_price: 8000, max_price: 9000, modal_price: 8800 })?.commodity;
+  assert.equal(crop('Red gram/Arhar/Tur(whole)'), 'tur');
+  assert.equal(crop('Paddy(Common)'), 'paddy');
+  assert.equal(crop('Ladies Finger'), 'okra');
+  assert.equal(normaliseRecord({ ...live, district: 'Pune', market: 'Pune(Khadiki)', commodity: 'Coriander(Leaves)', min_price: 5, max_price: 7, modal_price: 6 }), undefined);
+});
+
 const row = (market: string, district: string, modal: number, date = '2026-12-08', variety = 'Other'): PriceRow => ({
   date, district, market, commodity: 'onion', variety, min: modal - 200, max: modal + 200, modal,
 });
@@ -77,7 +90,7 @@ test('ranks nearby markets by price after transport and leaves out far ones', ()
   const km = roadKm(nashik, districtByKey('ahilyanagar')!);
   assert.ok(km > 150 && km < 250, `Nashik to Ahilyanagar ${km} km`);
   assert.deepEqual(a.bestNearby!.map((m) => m.market), ['Rahuri', 'Lasalgaon', 'Pune']);
-  assert.equal(a.bestNearby![0]!.netPerQuintal, 2700 - km);
+  assert.equal(a.bestNearby![0]!.priceAfterTransport, 2700 - km);
   assert.equal(a.home!.markets[0]!.market, 'Lasalgaon');
   assert.equal(a.daysOld, 0);
   assert.match(a.note!, /estimated/);
