@@ -33,3 +33,6 @@
 - 2026-12-14: gemini-flash-lite rejects thinkingBudget 0 with only "Request contains an invalid argument", so the client now steps down: budget 0, then thinkingLevel minimal, then no setting.
 - 2026-12-14: the ranked markets field is called priceAfterTransport (was netPerQuintal): the model had read out the market price as the price after transport. The prompt also limits the "remember you?" question to once, at the end of the call.
 - 2026-12-14: the live API returns only the latest day, so trends need a few days of stored prices; on Render's free plan they reset when the instance restarts.
+
+## Thinking filler (2026-12-17)
+Gemini's free tier sometimes takes 5-10 s to send its first word. A timer per turn speaks one short filler after 1.5 s if nothing has been said and no reply is open; it is cleared when the turn ends, and it never fires after a barge-in or hang-up. The filler counts as the turn's first spoken word in `firstTokenMs`, because that metric is about what the caller hears. It is not added to the model's history (only `turn.spoken`), so the model never repeats it.

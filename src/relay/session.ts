@@ -24,6 +24,8 @@ export interface SessionDeps {
   /** How long to let the last words play before hanging up. */
   hangupDelayMs?: (chars: number) => number;
   toolTimeoutMs?: number;
+  /** Say a short filler if the model has said nothing after this long (ms). 0 turns it off. Default 1500. */
+  fillerAfterMs?: number;
 }
 
 const MAX_TOOL_ROUNDS = 4;
@@ -283,6 +285,18 @@ export class CallSession implements CallControl {
     this.notes = [];
     const contents: Content[] = [{ role: 'user', parts: userParts }];
     const signal = turn.abort.signal;
+    // A slow model start leaves the caller in silence: after a short wait, say a filler once.
+    const fillerAfter = this.deps.fillerAfterMs ?? 1500;
+    const fillerTimer =
+      fillerAfter > 0
+        ? setTimeout(() => {
+            if (this.ended || signal.aborted || this.current !== turn || turn.spoken || this.cycleOpen) return;
+            const filler = TEXT[this.lang].fillerThinking;
+            markFirst();
+            this.speakLine(filler);
+            turn.spoken += `${filler} `;
+          }, fillerAfter)
+        : null;
 
     try {
       for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
@@ -362,6 +376,7 @@ export class CallSession implements CallControl {
         this.history.push(contents[0]!, { role: 'model', parts: [{ text: sorry }] });
       }
     } finally {
+      if (fillerTimer) clearTimeout(fillerTimer);
       if (this.current === turn) this.current = null;
     }
     this.trimHistory();

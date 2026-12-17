@@ -20,6 +20,8 @@ export interface LanguageText {
   switched: string;
   fillerPrices: string;
   fillerWeather: string;
+  /** Said when the model has not started answering after a short wait. */
+  fillerThinking: string;
   help: string;
   trouble: string;
   /** Spoken by Twilio itself if our WebSocket fails. */
@@ -62,6 +64,7 @@ export const TEXT: Record<LangCode, LanguageText> = {
     switched: 'ठीक है, अब हिंदी में बात करते हैं। किस फ़सल का भाव चाहिए?',
     fillerPrices: 'एक पल, आज के भाव देख रहे हैं।',
     fillerWeather: 'एक पल, मौसम देख रहे हैं।',
+    fillerThinking: 'जी, एक पल।',
     help: 'आप किसी भी फ़सल का भाव, पास की सबसे अच्छी मंडी, या अगले तीन दिन का मौसम पूछ सकते हैं। हिंदी के लिए 1, मराठी के लिए 2, इंग्लिश के लिए 3, और दोबारा सुनने के लिए 9 दबाइए।',
     trouble: 'माफ़ कीजिए, अभी जवाब देने में दिक्कत हो रही है। कृपया एक बार फिर बोलिए।',
     failed: 'माफ़ कीजिए, अभी तकनीकी दिक्कत है। कृपया थोड़ी देर बाद फिर कॉल करें।',
@@ -80,6 +83,7 @@ export const TEXT: Record<LangCode, LanguageText> = {
     switched: 'ठीक आहे, आता मराठीत बोलूया. कोणत्या पिकाचा भाव हवा आहे?',
     fillerPrices: 'एक क्षण, आजचे भाव पाहत आहोत.',
     fillerWeather: 'एक क्षण, हवामान पाहत आहोत.',
+    fillerThinking: 'हो, एक क्षण.',
     help: 'तुम्ही कोणत्याही पिकाचा भाव, जवळची सर्वात चांगली बाजार समिती, किंवा पुढच्या तीन दिवसांचे हवामान विचारू शकता. हिंदीसाठी 1, मराठीसाठी 2, इंग्रजीसाठी 3, आणि पुन्हा ऐकण्यासाठी 9 दाबा.',
     trouble: 'माफ करा, आत्ता उत्तर देण्यात अडचण येत आहे. कृपया पुन्हा एकदा बोला.',
     failed: 'माफ करा, सध्या तांत्रिक अडचण आहे. कृपया थोड्या वेळाने पुन्हा कॉल करा.',
@@ -98,6 +102,7 @@ export const TEXT: Record<LangCode, LanguageText> = {
     switched: "Okay, let's talk in English. Which crop's price do you need?",
     fillerPrices: "One moment, checking today's prices.",
     fillerWeather: 'One moment, checking the weather.',
+    fillerThinking: 'Okay, one moment.',
     help: 'You can ask the price of any crop, the best nearby mandi, or the weather for the next three days. Press 1 for Hindi, 2 for Marathi, 3 for English, and 9 to hear the last answer again.',
     trouble: "Sorry, I'm having trouble answering right now. Please say that once more.",
     failed: 'Sorry, we have a technical problem right now. Please call again a little later.',

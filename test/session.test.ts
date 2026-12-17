@@ -10,7 +10,7 @@ const NOW = Date.parse('2026-12-08T09:00:00+05:30');
 const PHONE = '+919800000001';
 const SECRET = 'test-secret';
 
-function harness(rounds: ConstructorParameters<typeof ScriptedLlm>[0], o: { store?: Store; weatherFails?: boolean; maxCallSeconds?: number } = {}) {
+function harness(rounds: ConstructorParameters<typeof ScriptedLlm>[0], o: { store?: Store; weatherFails?: boolean; maxCallSeconds?: number; fillerAfterMs?: number } = {}) {
   const store = o.store ?? new Store(':memory:');
   const llm = new ScriptedLlm(rounds);
   const sent: Record<string, unknown>[] = [];
@@ -35,6 +35,7 @@ function harness(rounds: ConstructorParameters<typeof ScriptedLlm>[0], o: { stor
     now: () => NOW,
     log: (event, data) => logs.push({ event, data }),
     hangupDelayMs: () => 0,
+    ...(o.fillerAfterMs !== undefined ? { fillerAfterMs: o.fillerAfterMs } : {}),
   };
   const s = new CallSession({ send: (m) => sent.push(m) }, deps);
   const msg = (m: Record<string, unknown>) => s.handle(JSON.stringify(m));
@@ -82,6 +83,28 @@ test('fills the silence while prices are fetched, then answers from the tool res
   assert.ok(Array.isArray(toolResult!.bestNearby));
   const second = h.llm.requests[1]!.contents;
   assert.equal(second[second.length - 2]!.parts[0]!.functionCall!.name, 'get_mandi_prices');
+});
+
+test('a slow model start gets one short filler, then the answer as a new reply', async () => {
+  const h = harness([{ text: ['आज ', 'प्याज़ का भाव अच्छा है।'], waitMs: 60 }], { fillerAfterMs: 20 });
+  h.setup();
+  h.say('प्याज़ का भाव?');
+  await h.s.idle();
+  assert.deepEqual(h.sent[0], { type: 'text', token: 'जी, एक पल।', last: true, lang: 'hi-IN' });
+  assert.equal(h.sent.filter((m) => m.token === 'जी, एक पल।').length, 1, 'said once only');
+  assert.equal(h.sent[1]!.lang, 'hi-IN', 'the answer starts a new reply');
+  assert.match(h.spoken(), /प्याज़ का भाव अच्छा है।$/);
+  const history = h.llm.requests.length;
+  assert.equal(history, 1);
+});
+
+test('a fast answer gets no filler', async () => {
+  const h = harness([{ text: ['आज भाव ठीक है।'], waitMs: 5 }], { fillerAfterMs: 200 });
+  h.setup();
+  h.say('प्याज़ का भाव?');
+  await h.s.idle();
+  await sleep(250);
+  assert.equal(h.spoken(), 'आज भाव ठीक है।');
 });
 
 test('a barge-in stops the answer and the conversation keeps only what the caller heard', async () => {

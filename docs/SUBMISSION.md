@@ -22,7 +22,7 @@ A farmer calls a normal phone number and asks in their own words, for example "W
 
 ## How we built it
 - **Twilio ConversationRelay** handles speech-to-text, text-to-speech, voices per language and barge-in detection. Our Node server receives text events over a signed WebSocket and replies with streamed text tokens, language switches and the end of the call.
-- **Streaming end to end:** Gemini's words go to text-to-speech as they arrive; a short spoken filler covers data lookups, so there is no dead air.
+- **Streaming end to end:** Gemini's words go to text-to-speech as they arrive; a short spoken filler covers data lookups, and another covers a slow model start (nothing heard after 1.5 s), so there is no dead air.
 - **Barge-in done properly:** when the caller interrupts, generation stops at once and the conversation keeps only the words the caller actually heard, so the agent never assumes they heard the rest.
 - **Tools with checks:** Gemini calls functions for prices, weather, language, memory, callbacks and hang-up. Crops and districts are enums; callback times must be 6 AM to 9 PM India time and within 7 days; everything is validated in code.
 - **Data that never makes a caller wait:** prices are downloaded from data.gov.in every two hours into SQLite; a lookup is a local query. Markets are ranked by price minus transport over road-distance estimates within about 250 km.
