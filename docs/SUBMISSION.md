@@ -1,6 +1,6 @@
 # Devpost submission draft (Twilio Voice AI Hackathon)
 
-Fields still open: phone number to call, YouTube link, repository link, final review by the entrant. Check every claim about Gemini's answers against the first real calls.
+Fields still open: phone number to call, YouTube link, final review by the entrant. Server: https://bhav-bolo.onrender.com (health at /health); repository: https://github.com/yugrajmangate-dev/bhav-bolo. Check every claim about Gemini's answers against the first real calls.
 
 - **Project name:** Bhav Bolo
 - **Tagline:** Mandi prices by phone, in Hindi, Marathi or English: today's price, the market that pays most after transport, and the rain forecast, in one call.

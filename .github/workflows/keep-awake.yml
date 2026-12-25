@@ -1,6 +1,7 @@
-# Keeps the free Render service awake during judging (Feb 4 to 16, 2027), because a cold start takes longer
-# than Twilio waits for the webhook. Off until the repository variable KEEP_AWAKE_URL is set
-# (for example https://bhav-bolo.onrender.com/health); delete the variable to stop it.
+# Keeps the free Render service awake while judges may call (judging Feb 4 to Feb 17, 2027, IST), because a cold
+# start takes longer than Twilio waits for the webhook. It switches itself on for that window only, so the
+# free hours are not used up in January. To keep it awake at another time (for example while recording the
+# video), set the repository variable KEEP_AWAKE_URL; delete the variable to go back to the judging window.
 name: keep-awake
 on:
   schedule:
@@ -8,10 +9,25 @@ on:
   workflow_dispatch:
 jobs:
   ping:
-    if: ${{ vars.KEEP_AWAKE_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: curl --fail --silent --show-error --max-time 60 "$URL" > /dev/null
+      - name: Ping /health inside the judging window or when KEEP_AWAKE_URL is set
         env:
-          URL: ${{ vars.KEEP_AWAKE_URL }}
+          OVERRIDE_URL: ${{ vars.KEEP_AWAKE_URL }}
+          DEFAULT_URL: https://bhav-bolo.onrender.com/health
+          # Feb 4, 00:00 IST to Feb 17, 12:00 IST (judging: Feb 4, 11:30 PM to Feb 17, 6:30 AM IST), as Unix seconds.
+          WINDOW_START: '1801679400'
+          WINDOW_END: '1802845800'
+        run: |
+          now=$(date -u +%s)
+          if [ -n "$OVERRIDE_URL" ]; then
+            url="$OVERRIDE_URL"
+          elif [ "$now" -ge "$WINDOW_START" ] && [ "$now" -lt "$WINDOW_END" ]; then
+            url="$DEFAULT_URL"
+          else
+            echo "Outside the judging window and no KEEP_AWAKE_URL: nothing to do."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 60 "$url" > /dev/null
+          echo "Pinged $url"

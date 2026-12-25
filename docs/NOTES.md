@@ -36,3 +36,5 @@
 
 ## Thinking filler (2026-12-17)
 Gemini's free tier sometimes takes 5-10 s to send its first word. A timer per turn speaks one short filler after 1.5 s if nothing has been said and no reply is open; it is cleared when the turn ends, and it never fires after a barge-in or hang-up. The filler counts as the turn's first spoken word in `firstTokenMs`, because that metric is about what the caller hears. It is not added to the model's history (only `turn.spoken`), so the model never repeats it.
+- 2026-12-26: keep-awake is date-gated instead of variable-gated, so it needs nobody to remember to switch it on. Three free services share one 750-hour workspace (GSTSathi, Trial Room, Bhav Bolo); only one may stay awake around the clock, and only for about two weeks.
+
