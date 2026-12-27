@@ -41,5 +41,7 @@ Gemini's free tier sometimes takes 5-10 s to send its first word. A timer per tu
 
 ## Keep-awake during judging (2026-12-27)
 - Seen on gstsathi in December: a sleeping Render free service answered 502 (`x-render-routing: no-deploy`) for minutes while waking, and GitHub ran a `*/10` schedule only about 7 times a day. For a phone line that means the caller hears Twilio's application error.
-- So the server keeps itself awake: inside KEEP_AWAKE_FROM..UNTIL it fetches its own public `/health` every 10 minutes (through Render's proxy, so it counts as traffic). The workflow is only the backup that wakes it.
-- The window now starts at the deadline (Jan 26) instead of Feb 4: someone may check the number before judging starts. January free hours across the workspace: gstsathi ~186 h, Trial Room ~222 h, Bhav Bolo ~137 h, about 545 of 750. Going over suspends every free service until the next month.
+- Tried and dropped the same day: the server fetching its own public `/health` every 10 minutes. On gstsathi the service still went to sleep about 25 minutes after the last outside request, so Render does not count a service's requests to itself. The code was removed.
+- Plan: an outside scheduler (cron-job.org, free) pings `/health` every 5 minutes only from the deadline (Jan 26, 6:30 AM IST) to Feb 17, 12:00 IST; someone may check the number before judging starts on Feb 4. The GitHub workflow (same window, retries for ~3 minutes) stays as a backup.
+- January free hours across the workspace: gstsathi ~186 h, Trial Room ~222 h, Bhav Bolo ~137 h, about 545 of 750. Going over suspends every free service until the next month.
+

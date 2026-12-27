@@ -1,9 +1,9 @@
-# Wakes the free Render service while judges may call (from the deadline, Jan 26, to the end of judging,
-# Feb 17, 2027, IST), because a cold start takes longer than Twilio waits for the webhook. Once awake, the
-# server keeps itself awake by visiting its own address (KEEP_AWAKE_FROM/UNTIL in render.yaml); GitHub runs
-# this schedule only a few times a day, so it is the backup that wakes it. Outside the window it does nothing,
-# so the free hours are not used up. To keep it awake at another time (for example while recording the
-# video), set the repository variable KEEP_AWAKE_URL; delete the variable to go back to the judging window.
+# Backup wake-up for the free Render service while judges may call (from the deadline, Jan 26, to the end of
+# judging, Feb 17, 2027, IST), because a cold start takes longer than Twilio waits for the webhook. The main pinger
+# is an outside scheduler (cron-job.org, every 5 minutes in the window; see docs/NOTES.md): GitHub runs this
+# schedule only a few times a day, and Render does not count a service's requests to itself. Outside the window it
+# does nothing, so the free hours are not used up. To keep it awake at another time (for example while recording
+# the video), set the repository variable KEEP_AWAKE_URL; delete the variable to go back to the judging window.
 name: keep-awake
 on:
   schedule:

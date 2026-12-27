@@ -9,7 +9,6 @@ import { CallbackScheduler } from './scheduler.js';
 import { createServer } from './server.js';
 import { Store } from './store.js';
 import { createCall } from './twilio/rest.js';
-import { startKeepAwake } from './keepAwake.js';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 const config = loadConfig();
@@ -83,22 +82,9 @@ store.prune(Date.now());
 
 server.listen(config.port, () => log('listening', { port: config.port, model: llm.name, sampleMode }));
 
-// While judges may call, the server visits its own public address so Render's free plan does not put it to
-// sleep (a cold start takes longer than Twilio waits for the webhook).
-const keep = startKeepAwake({
-  url: process.env.KEEP_AWAKE_URL || config.publicUrl || process.env.RENDER_EXTERNAL_URL,
-  path: '/health',
-  from: process.env.KEEP_AWAKE_FROM,
-  until: process.env.KEEP_AWAKE_UNTIL,
-});
-if (keep) {
-  log('keep-awake', { target: keep.target, from: keep.from === undefined ? 'now' : new Date(keep.from).toISOString(), until: new Date(keep.until).toISOString() });
-}
-
 function shutdown(): void {
   log('shutting-down', { activeCalls: sessions.size });
   for (const t of timers) clearInterval(t);
-  keep?.stop();
   server.close(() => {
     store.close();
     process.exit(0);
