@@ -38,3 +38,8 @@
 Gemini's free tier sometimes takes 5-10 s to send its first word. A timer per turn speaks one short filler after 1.5 s if nothing has been said and no reply is open; it is cleared when the turn ends, and it never fires after a barge-in or hang-up. The filler counts as the turn's first spoken word in `firstTokenMs`, because that metric is about what the caller hears. It is not added to the model's history (only `turn.spoken`), so the model never repeats it.
 - 2026-12-26: keep-awake is date-gated instead of variable-gated, so it needs nobody to remember to switch it on. Three free services share one 750-hour workspace (GSTSathi, Trial Room, Bhav Bolo); only one may stay awake around the clock, and only for about two weeks.
 
+
+## Keep-awake during judging (2026-12-27)
+- Seen on gstsathi in December: a sleeping Render free service answered 502 (`x-render-routing: no-deploy`) for minutes while waking, and GitHub ran a `*/10` schedule only about 7 times a day. For a phone line that means the caller hears Twilio's application error.
+- So the server keeps itself awake: inside KEEP_AWAKE_FROM..UNTIL it fetches its own public `/health` every 10 minutes (through Render's proxy, so it counts as traffic). The workflow is only the backup that wakes it.
+- The window now starts at the deadline (Jan 26) instead of Feb 4: someone may check the number before judging starts. January free hours across the workspace: gstsathi ~186 h, Trial Room ~222 h, Bhav Bolo ~137 h, about 545 of 750. Going over suspends every free service until the next month.

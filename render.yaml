@@ -24,3 +24,10 @@ services:
         sync: false
       - key: PHONE_HASH_SECRET
         generateValue: true
+      # Stay awake while judges may call: from the deadline (Jan 26, 6:30 AM IST) to Feb 17, 12:00 IST
+      # (Devpost judging Feb 4-17) the server visits its own address every 10 minutes; the keep-awake
+      # workflow wakes it if it was asleep.
+      - key: KEEP_AWAKE_FROM
+        value: "2027-01-26T01:00:00Z"
+      - key: KEEP_AWAKE_UNTIL
+        value: "2027-02-17T06:30:00Z"
